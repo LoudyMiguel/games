@@ -29,6 +29,7 @@
 <div id="touch">
   <button data-b="fire" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
   <button data-b="scope" aria-label="Scope"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></button>
+  <button data-b="next" aria-label="Next bird"><svg viewBox="0 0 24 24"><path d="M2.500 9c3-2.500 6.500-2 9.500 2.500C15 7 18.500 6.500 21.500 9M12 11.500v3M7 19h10M14.500 16.500 17 19l-2.500 2.500"/></svg></button>
   <button data-b="steady" aria-label="Hold breath"><svg viewBox="0 0 24 24"><path d="M12 3v9M12 9c-1.2 1-2.2 1.4-3 1.2M12 9c1.2 1 2.2 1.4 3 1.2M9 6.500c-3 1-5.500 6-5.500 11 0 3 1.500 3.500 3.500 2.700 2-.8 3-1.700 3-4.200zM15 6.500c3 1 5.500 6 5.500 11 0 3-1.500 3.500-3.500 2.700-2-.8-3-1.700-3-4.200z"/></svg></button>
   <button data-b="duck" aria-label="Duck"><svg viewBox="0 0 24 24"><path d="M12 3 4.500 6v6c0 4.500 3.200 7.700 7.500 9 4.300-1.300 7.500-4.500 7.500-9V6zM8.500 11l3.500 3.500 3.500-3.500"/></svg></button>
   <button data-b="reload" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M17.500 2.500v4.500H13"/></svg></button>
@@ -42,7 +43,7 @@
   <div class="row"><button class="alt" data-open="#shop">Rifle parts <b id="cash">0</b></button><button class="alt" data-open="#set">Settings</button></div>
 </section>
 <section id="pause" class="scr mid" hidden><h2>Paused</h2><button id="resume" class="go">Continue</button><button class="alt" data-open="#set">Settings</button><button id="quit" class="alt">Leave the mission</button>
-  <p class="keys"><span><kbd>Mouse</kbd> or <kbd>arrows</kbd> aim</span><span><kbd>Click</kbd> or <kbd>Space</kbd> fire</span><span><kbd>Right click</kbd> or <kbd>E</kbd> scope</span><span><kbd>Wheel</kbd> or <kbd>Q</kbd><kbd>R</kbd> zoom</span><span><kbd>Shift</kbd> hold breath</span><span><kbd>Ctrl</kbd> or <kbd>C</kbd> duck</span><span><kbd>X</kbd> reload</span></p></section>
+  <p class="keys"><span><kbd>Mouse</kbd> or <kbd>arrows</kbd> aim</span><span><kbd>Click</kbd> or <kbd>Space</kbd> fire</span><span><kbd>Right click</kbd> or <kbd>E</kbd> scope</span><span><kbd>Wheel</kbd> or <kbd>Q</kbd><kbd>R</kbd> zoom</span><span><kbd>Shift</kbd> hold breath</span><span><kbd>Ctrl</kbd> or <kbd>C</kbd> duck</span><span><kbd>X</kbd> reload</span><span><kbd>T</kbd> next bird</span></p></section>
 <section id="over" class="scr mid" hidden><h2 id="o-title"></h2><p id="o-why"></p><b id="o-score"></b><div id="o-stars"></div><div id="o-stats"></div><p id="o-cash"></p><button id="nextm" class="go">Next mission</button><button id="again" class="alt">Play again</button><div class="row"><button class="alt" data-open="#shop">Rifle parts</button><button id="home" class="alt">All missions</button></div></section>
 
 <section id="shop" class="sheet" hidden><div><h2>Rifle parts <b id="cash2">0</b></h2><div id="parts"></div><button id="shopok" class="go">Done</button></div></section>

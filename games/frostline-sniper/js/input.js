@@ -2,7 +2,7 @@
 export class Input {
   constructor(el, app) {
     this.el = el; this.app = app; this.k = new Set(); this.on = {}; this.dx = this.dy = this.dz = 0; this.fire = false; this.hold = {}; this.touch = false; this.pan = 0; this.edge = [0, 0]; const play = () => app.state === 'play';
-    const KEY = { Space: 'fire', Enter: 'fire', KeyF: 'fire', KeyE: 'scope', KeyX: 'reload', Escape: 'pause', KeyP: 'pause', KeyM: 'mute' };
+    const KEY = { Space: 'fire', Enter: 'fire', KeyF: 'fire', KeyE: 'scope', KeyX: 'reload', KeyT: 'next', Tab: 'next', Escape: 'pause', KeyP: 'pause', KeyM: 'mute' };
     addEventListener('keydown', (e) => { if (play() && /Arrow|Space|Enter|Tab|Control/.test(e.code)) e.preventDefault(); if (e.repeat) return; this.k.add(e.code); const a = KEY[e.code]; if (a === 'fire') { if (play()) this.on.fire?.(); } else if (a) this.on[a]?.(); });
     addEventListener('keyup', (e) => this.k.delete(e.code)); addEventListener('blur', () => this.release()); el.addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('mousemove', (e) => { if (this.touch || !play()) return; this.dx += e.movementX || 0; this.dy += e.movementY || 0; if (!document.pointerLockElement) { const x = e.clientX / innerWidth, y = e.clientY / innerHeight; this.edge = [x < 0.05 ? -1 : x > 0.95 ? 1 : 0, y < 0.05 ? -1 : y > 0.95 ? 1 : 0]; } else this.edge = [0, 0]; });
@@ -22,7 +22,7 @@ export class Input {
   }
   read(dt) {
     const k = (...c) => (c.some((q) => this.k.has(q)) ? 1 : 0); let x = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + this.edge[0], y = k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp') + this.edge[1], z = k('KeyR', 'Equal', 'PageUp') - k('KeyQ', 'Minus', 'PageDown'), steady = k('ShiftLeft', 'ShiftRight') || this.hold.steady, duck = k('ControlLeft', 'ControlRight', 'KeyC') || this.hold.duck; this.pan = x || y ? Math.min(1, this.pan + dt * 1.6) : 0; const sp = 90 + 620 * this.pan * this.pan; let dx = this.dx + x * sp * dt, dy = this.dy + y * sp * dt;
-    for (const p of navigator.getGamepads?.() || []) { if (!p?.connected) continue; const c = (v) => (Math.abs(v) > 0.14 ? v * Math.abs(v) : 0); dx += c(p.axes[2] || 0) * 900 * dt + c(p.axes[0]) * 260 * dt; dy += c(p.axes[3] || 0) * 700 * dt + c(p.axes[1]) * 200 * dt; steady ||= p.buttons[4]?.pressed || p.buttons[6]?.pressed; duck ||= p.buttons[1]?.pressed; z += (p.buttons[12]?.pressed ? 1 : 0) - (p.buttons[13]?.pressed ? 1 : 0); const pr = this.pp || []; for (const [i, a] of [[7, 'fire'], [5, 'fire'], [0, 'scope'], [2, 'reload'], [9, 'pause']]) if (p.buttons[i]?.pressed && !pr[i]) this.on[a]?.(); this.pp = p.buttons.map((q) => q.pressed); break; }
+    for (const p of navigator.getGamepads?.() || []) { if (!p?.connected) continue; const c = (v) => (Math.abs(v) > 0.14 ? v * Math.abs(v) : 0); dx += c(p.axes[2] || 0) * 900 * dt + c(p.axes[0]) * 260 * dt; dy += c(p.axes[3] || 0) * 700 * dt + c(p.axes[1]) * 200 * dt; steady ||= p.buttons[4]?.pressed || p.buttons[6]?.pressed; duck ||= p.buttons[1]?.pressed; z += (p.buttons[12]?.pressed ? 1 : 0) - (p.buttons[13]?.pressed ? 1 : 0); const pr = this.pp || []; for (const [i, a] of [[7, 'fire'], [5, 'fire'], [0, 'scope'], [2, 'reload'], [3, 'next'], [9, 'pause']]) if (p.buttons[i]?.pressed && !pr[i]) this.on[a]?.(); this.pp = p.buttons.map((q) => q.pressed); break; }
     const o = { dx, dy, dz: this.dz + z * dt * 7, steady: !!steady, duck: !!duck }; this.dx = this.dy = this.dz = 0; return o;
   }
 }

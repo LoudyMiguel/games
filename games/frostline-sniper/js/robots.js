@@ -128,14 +128,14 @@ function sled() {
 }
 
 export const TYPES = {
-  vulture: { hp: 45, scale: 1.9, paint: [0.09, 0.11, 0.14], eye: [3.4, 0.12, 0.03], score: 120, dmg: 14, fly: 3, r: 0.95, h: 0.9 },
+  vulture: { hp: 45, scale: 3.3, paint: [0.95, 0.24, 0.05], eye: [4.6, 0.9, 0.10], score: 120, dmg: 12, fly: 3, r: 1.95, h: 0.9 },
   sled: { hp: 1, scale: 1, paint: [0.3, 0.32, 0.35], eye: [2.6, 0.12, 0.02], score: 0, fly: 1, r: 1, h: 0.4 },
   grunt: { hp: 55, scale: 1.32, paint: [0.55, 0.10, 0.05], eye: [3.4, 0.08, 0.03], score: 100, dmg: 4, h: 2.45 },
   elite: { hp: 165, scale: 1.42, paint: [0.06, 0.10, 0.17], eye: [0.05, 1.5, 3.6], score: 180, dmg: 6, h: 2.65 },
   sniper: { hp: 60, scale: 1.36, paint: [0.60, 0.63, 0.66], eye: [4.2, 0.10, 0.03], score: 260, dmg: 27, h: 2.5 },
   runner: { hp: 40, scale: 1.3, paint: [0.72, 0.33, 0.03], eye: [3.4, 0.6, 0.02], score: 130, dmg: 16, h: 2.4 },
   heavy: { hp: 430, scale: 1.75, paint: [0.13, 0.145, 0.16], eye: [3.4, 0.35, 0.02], score: 420, dmg: 22, h: 3.3 },
-  drone: { hp: 45, scale: 1.7, paint: [0.55, 0.57, 0.58], eye: [3.4, 0.08, 0.03], score: 140, dmg: 5, fly: 2.7, r: 0.75, h: 0.8 },
+  drone: { hp: 45, scale: 2.3, paint: [0.95, 0.24, 0.05], eye: [4.6, 0.5, 0.06], score: 140, dmg: 5, fly: 2.7, r: 1.1, h: 0.8 },
 };
 const BODY = { vulture: 'bird', sled: 'sled', grunt: 'std', elite: 'std', sniper: 'std', runner: 'slim', heavy: 'heavy', drone: 'drone' };
 
