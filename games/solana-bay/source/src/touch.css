@@ -1,0 +1,98 @@
+/* Phones and tablets: on-screen buttons and a HUD that leaves room for thumbs. */
+#touch-ui { display: none; }
+body.touch { -webkit-touch-callout: none; }
+body.touch.ingame #touch-ui { display: block; }
+body.touch.paused #touch-ui, body.touch.cc-open #touch-ui, body.touch.cruise #touch-ui, body.touch.finale #touch-ui, body.touch.title #touch-ui { display: none; }
+
+.tb {
+  --d: 54px;
+  position: fixed; z-index: 11; display: none; place-items: center; width: var(--d); height: var(--d); padding: 0;
+  border: 1px solid rgba(255, 236, 205, .28); border-radius: 50%; background: rgba(12, 12, 18, .42);
+  color: #fff6e6; touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.tb svg { width: 50%; height: 50%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tb.down, .tb.on { background: rgba(255, 207, 122, .85); color: #17130b; }
+.foot .tb-jump, .foot .tb-run, .armed .tb-fire, .armed .tb-reload, .foot .tb-swap,
+.car .tb-gas, .car .tb-brake, .car .tb-drift, .car .tb-nitro, .car .tb-exit, .car .tb-view,
+.photo .tb-shutter, .photo .tb-leave { display: grid; }
+.foot .tb-pause, .foot .tb-map, .car .tb-pause, .car .tb-map { display: grid; }
+
+body.touch { --r: max(16px, env(safe-area-inset-right)); --l: max(16px, env(safe-area-inset-left)); --b: max(20px, env(safe-area-inset-bottom)); --t: max(12px, env(safe-area-inset-top)); }
+.tb-pause { --d: 44px; top: var(--t); right: var(--r); }
+.tb-map { --d: 44px; top: var(--t); right: calc(var(--r) + 54px); }
+.tb-fire { --d: 84px; right: calc(var(--r) + 8px); bottom: calc(var(--b) + 62px); border-color: rgba(255, 120, 90, .7); }
+.tb-jump { right: calc(var(--r) + 104px); bottom: calc(var(--b) + 4px); }
+.tb-run { right: calc(var(--r) + 42px); bottom: calc(var(--b) - 4px); }
+.tb-swap { --d: 48px; right: calc(var(--r) + 106px); bottom: calc(var(--b) + 72px); }
+.tb-reload { --d: 48px; right: calc(var(--r) + 84px); bottom: calc(var(--b) + 134px); }
+.tb-gas { --d: 80px; right: calc(var(--r) + 4px); bottom: calc(var(--b) + 28px); }
+.tb-brake { --d: 64px; right: calc(var(--r) + 94px); bottom: var(--b); }
+.tb-drift { right: calc(var(--r) + 96px); bottom: calc(var(--b) + 76px); }
+.tb-nitro { right: calc(var(--r) + 18px); bottom: calc(var(--b) + 118px); }
+.tb-exit { --d: 46px; right: var(--r); top: calc(var(--t) + 56px); }
+.tb-view { --d: 46px; right: calc(var(--r) + 54px); top: calc(var(--t) + 56px); }
+.tb-shutter { --d: 80px; right: calc(var(--r) + 8px); bottom: calc(var(--b) + 40px); }
+.tb-leave { right: var(--r); top: var(--t); }
+
+body.touch #touch-pad { left: calc(var(--l) + 8px); bottom: calc(var(--b) + 8px); }
+body.touch #joystick { width: 124px; height: 124px; position: relative; }
+body.touch #joystick::before { content: ""; position: absolute; inset: -28px; border-radius: 50%; }
+
+/* HUD: map top left, goal in the middle, money beside the buttons */
+body.touch #hud-top { padding: calc(var(--t) + 8px) calc(var(--r) + 112px) 0 var(--l); justify-content: flex-end; }
+body.touch #hud-money b { font-size: 17px; }
+body.touch #hud-vehicle { display: none; }
+body.touch #location, body.touch #progress-chips, body.touch #controls-hint, body.touch #compass, body.touch .nitro-label, body.touch #hud-help { display: none; }
+body.touch #minimap-wrap { left: var(--l); right: auto; top: var(--t); bottom: auto; width: 96px; height: 96px; pointer-events: auto; }
+body.touch #minimap-wrap canvas { width: 100%; height: 100%; }
+body.touch #hud-vitals { left: calc(var(--l) + 108px); right: auto; top: calc(var(--t) + 6px); bottom: auto; width: 96px; }
+body.touch #objective { top: calc(var(--t) + 2px); max-width: min(46vw, 420px); font-size: 13px; }
+body.touch #waypoint { top: calc(var(--t) + 40px); }
+body.touch #timer { top: calc(var(--t) + 112px); right: var(--r); font-size: 28px; }
+body.touch #speedo { left: 50%; right: auto; bottom: var(--b); transform: translateX(-50%); width: 130px; text-align: center; }
+body.touch #speedo .speed strong { font-size: 40px; }
+body.touch #hud-weapon { right: calc(var(--r) + 160px); bottom: var(--b); align-items: flex-end; }
+body.touch #hud-weapon .ammo b { font-size: 26px; }
+body.touch #prompt { bottom: 27%; pointer-events: none; }
+body.touch #prompt.show { pointer-events: auto; background: rgba(12, 12, 18, .82); min-height: 48px; padding-right: 22px; }
+body.touch #dialogue.show { pointer-events: auto; z-index: 12; }
+body.touch #dialogue .line { font-size: 19px; }
+body.touch #subtitle { font-size: 17px; bottom: 32%; max-width: 74vw; }
+body.touch #banner .main { font-size: clamp(28px, 7vw, 46px); }
+body.touch #toast { top: calc(var(--t) + 62px); max-width: 60vw; text-align: center; }
+@media (max-width: 600px) {
+  body.touch #objective { top: calc(var(--t) + 106px); left: var(--l); right: auto; transform: none; text-align: left; max-width: 62vw; }
+  body.touch #waypoint { top: calc(var(--t) + 150px); }
+  body.touch #hud-vitals { width: 84px; }
+  body.touch #speedo { bottom: calc(var(--b) + 158px); }
+  body.touch #hud-weapon { right: calc(var(--r) + 20px); bottom: calc(var(--b) + 196px); }
+  body.touch #subtitle { bottom: 38%; max-width: 88vw; }
+  body.touch #prompt { bottom: 36%; white-space: nowrap; }
+}
+
+/* menus on a phone held sideways: title on the left, choices on the right */
+@media (max-height: 480px) and (min-width: 560px) {
+  #title-screen { padding: 12px max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left)) !important; gap: 4px; }
+  .title-inner { width: 100%; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); align-items: center; column-gap: 28px; }
+  #game-title { font-size: 46px !important; margin: 0; }
+  #progress, #load-error { grid-column: 1 / -1; }
+  #main-menu { gap: 8px !important; }
+  #main-menu .mm-hero { flex-direction: row; }
+  #main-menu .mm-cta { flex: 1; width: auto; min-height: 50px; padding-block: 6px; }
+  #main-menu .mm-cta .mm-txt > span { font-size: 19px; }
+  #main-menu .mm-tile { min-height: 62px; padding: 10px 12px; }
+  #main-menu .mm-tile .mi { top: 9px; left: auto; right: 10px; width: 17px; height: 17px; }
+  #main-menu .mm-tile .mm-txt > span { font-size: 16px; }
+  .mm-links { gap: 0 20px; }
+  .credit { font-size: 9px; letter-spacing: .04em !important; text-transform: none !important; }
+  .pause-inner { width: min(640px, 100%); }
+  .pause-inner h2 { font-size: 26px !important; margin: 4px 0; }
+}
+body.touch kbd { display: none !important; }
+body.touch #hud-money { top: calc(var(--t) + 9px); right: calc(var(--r) + 114px); left: auto; bottom: auto; }
+.title-lang button, .pause-lang button { white-space: nowrap; }
+@media (max-width: 600px) {
+  body.touch #hud-money { top: calc(var(--t) + 54px); }
+  body.touch #objective { white-space: normal; max-width: calc(100vw - 130px); line-height: 1.35; }
+  .ts-live { max-width: 48vw; }
+}

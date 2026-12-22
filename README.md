@@ -6,11 +6,7 @@ Browser games, one folder for each game, published with GitHub Pages.
 
 ## Games
 
-None published yet.
-
-<!-- One line for each game:
-- [Game name](https://loudymiguel.github.io/games/games/game-name/): what you do in it. Kind. Works on a phone: yes/no.
--->
+- [Solana Bay](https://loudymiguel.github.io/games/games/solana-bay/): drive fast cars, explore a city by the sea, take on jobs and fight cyber robots in an arena. Action. Works on a phone: yes, a recent one is best. Made by oxomkbk, adapted here ([credits](games/solana-bay/CREDITS.md)).
 
 ## How to add a game
 
