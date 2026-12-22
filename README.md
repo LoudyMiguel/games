@@ -6,6 +6,7 @@ Browser games, one folder for each game, published with GitHub Pages.
 
 ## Games
 
+- [Robot Siege](https://loudymiguel.github.io/games/games/robot-siege/): hold a sunlit factory against waves of cyber robots. Aim, dash, pick upgrades and beat the Colossus. Action. Works on a phone: yes. Made by Loudy Miguel ([credits](games/robot-siege/CREDITS.md)).
 - [Solana Bay](https://loudymiguel.github.io/games/games/solana-bay/): drive fast cars, explore a city by the sea, take on jobs and fight cyber robots in an arena. Action. Works on a phone: yes, a recent one is best. Made by oxomkbk, adapted here ([credits](games/solana-bay/CREDITS.md)).
 
 ## How to add a game

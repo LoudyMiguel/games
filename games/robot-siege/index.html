@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Robot Siege</title>
+<meta name="description" content="Hold a sunlit factory hall against waves of cyber robots. Free first-person arena shooter in your browser, on phone or computer.">
+<meta name="theme-color" content="#0b0d10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23181c20'/%3E%3Crect x='6' y='8' width='20' height='16' rx='4' fill='%23a33b17'/%3E%3Crect x='8' y='13' width='16' height='5' rx='2' fill='%230b0d10'/%3E%3Crect x='10' y='14.5' width='12' height='2' fill='%23ff5a36'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body data-state="load">
+<div id="view"></div>
+
+<div id="hud">
+  <div id="info"><b id="wavet">Wave 1</b><span id="left"></span></div>
+  <div id="pts"><b id="score">0</b><span id="combo"></span></div>
+  <div id="boss" hidden><span>Colossus</span><div class="bar"><i></i></div></div>
+  <div id="life"><div id="sh" class="bar"><i></i></div><div id="hp" class="bar"><i></i></div><b id="hpn">100</b></div>
+  <div id="gun"><span id="wname"></span><b id="mag">0</b><small id="res"></small><div id="dash" class="bar"><i></i></div></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div><div id="hit"><i></i><i></i><i></i><i></i></div>
+  <div id="dirs"></div><div id="feed"></div><div id="banner"><b></b><span></span></div>
+</div>
+
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <button data-b="fire" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+  <button data-b="aim" aria-label="Aim"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+  <button data-b="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M5 14l7-7 7 7M5 20l7-7 7 7"/></svg></button>
+  <button data-b="dash" aria-label="Dash"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
+  <button data-b="reload" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4h-4"/></svg></button>
+  <button data-b="next" aria-label="Change weapon"><svg viewBox="0 0 24 24"><path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/></svg></button>
+</div>
+<button id="hpause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+
+<section id="menu" class="scr" hidden>
+  <h1>Robot Siege</h1>
+  <p id="best"></p>
+  <button id="play" class="go">Play</button>
+  <button class="alt" data-open>Settings</button>
+  <p class="keys">Move <kbd>W A S D</kbd> Look <kbd>Mouse</kbd> or <kbd>Arrows</kbd> Fire <kbd>Click</kbd> or <kbd>Enter</kbd> Aim <kbd>Right click</kbd> Jump <kbd>Space</kbd> Dash <kbd>Shift</kbd> Reload <kbd>R</kbd> Weapons <kbd>1</kbd> to <kbd>4</kbd></p>
+  <p class="tips">Left thumb moves. Right thumb looks. The gun fires by itself when a robot is in your sights.</p>
+  <p class="by">Hands adapted from Solana Bay by oxomkbk (MIT). Scanned materials by Poly Haven and ambientCG (CC0).</p>
+</section>
+
+<section id="pause" class="scr mid" hidden><h2>Paused</h2><button id="resume" class="go">Continue</button><button class="alt" data-open>Settings</button><button id="quit" class="alt">Leave the fight</button></section>
+<section id="cards" class="scr mid" hidden><h2 id="c-title"></h2><p>Choose one upgrade</p><div id="picks"></div></section>
+<section id="over" class="scr mid" hidden><h2 id="o-title"></h2><b id="o-score"></b><p id="o-stats"></p><button id="again" class="go">Play again</button><button id="home" class="alt">Main menu</button></section>
+
+<section id="set" hidden><div>
+  <h2>Settings</h2>
+  <label>Sound <input id="s-sound" type="range" min="0" max="1" step="0.05"></label>
+  <label>Music <input id="s-music" type="range" min="0" max="1" step="0.05"></label>
+  <label>Look speed <input id="s-sens" type="range" min="0.3" max="2.5" step="0.05"></label>
+  <label>Picture <select id="s-quality"><option value="auto">Automatic</option><option value="low">Fast</option><option value="medium">Balanced</option><option value="high">Best looking</option></select></label>
+  <label>Fire by itself on touch screens <input id="s-auto" type="checkbox"></label>
+  <p id="s-note" hidden>The new picture setting starts the next time you open the game.</p>
+  <button id="setok" class="go">Done</button>
+</div></section>
+
+<div id="load"><h1>Robot Siege</h1><div id="bar"><i></i></div><p>Opening the hall</p></div>
+<div id="oops" hidden><p>The phone's graphics memory ran out.</p><button class="go" onclick="location.reload()">Reload</button></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
