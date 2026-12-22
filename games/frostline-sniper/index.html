@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Frostline Sniper</title>
+<meta name="description" content="Long-distance sniper game in a frozen mountain valley. Read the wind, hold your breath and follow the bullet to cyber machines a kilometre away. Free 3D game in your browser, on phone or computer.">
+<meta name="theme-color" content="#0b1722">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23122636'/%3E%3Cpath d='M3 27 13 11l5 8 3-4 8 12z' fill='%23e8f1f8'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23ff7d1f' stroke-width='2'/%3E%3Cpath d='M16 2v9M16 21v9M2 16h9M21 16h9' stroke='%23ff7d1f' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body data-state="load">
+<div id="view"></div>
+
+<div id="hud">
+  <div id="marks"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="left"><div id="hp" class="bar"><i></i></div><p id="goal"></p></div>
+  <div id="boss" hidden><span>Leviathan</span><div class="bar"><i></i></div></div>
+  <div id="score">0</div>
+  <div id="threat" hidden><span></span><div class="bar"><i></i></div></div>
+  <div id="glass"><b id="range"></b><span id="zoomv"></span></div>
+  <div id="wind"><svg viewBox="0 0 24 24"><path d="M12 21V4M5.5 10.5 12 4l6.5 6.5"/></svg><span><b>0</b> m/s</span></div>
+  <div id="ammo"><div id="mag"></div><div id="breath" class="bar"><i></i></div></div>
+  <div id="feed"></div><div id="hint"></div><div id="banner"><b></b><span></span></div>
+</div>
+
+<div id="touch">
+  <button data-b="fire" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+  <button data-b="scope" aria-label="Scope"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></button>
+  <button data-b="steady" aria-label="Hold breath"><svg viewBox="0 0 24 24"><path d="M12 3v9M12 9c-1.2 1-2.2 1.4-3 1.2M12 9c1.2 1 2.2 1.4 3 1.2M9 6.500c-3 1-5.500 6-5.500 11 0 3 1.500 3.500 3.500 2.700 2-.8 3-1.700 3-4.200zM15 6.500c3 1 5.500 6 5.500 11 0 3-1.500 3.500-3.500 2.700-2-.8-3-1.700-3-4.200z"/></svg></button>
+  <button data-b="duck" aria-label="Duck"><svg viewBox="0 0 24 24"><path d="M12 3 4.500 6v6c0 4.500 3.200 7.700 7.500 9 4.300-1.300 7.500-4.500 7.500-9V6zM8.500 11l3.500 3.500 3.500-3.500"/></svg></button>
+  <button data-b="reload" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M17.500 2.500v4.500H13"/></svg></button>
+  <div id="zoom" data-b="zoom" role="slider" aria-label="Zoom"><i></i></div>
+</div>
+<button id="hpause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+
+<section id="menu" class="scr" hidden>
+  <h1>Frostline Sniper</h1>
+  <div id="jobs"></div>
+  <div class="row"><button class="alt" data-open="#shop">Rifle parts <b id="cash">0</b></button><button class="alt" data-open="#set">Settings</button></div>
+</section>
+<section id="pause" class="scr mid" hidden><h2>Paused</h2><button id="resume" class="go">Continue</button><button class="alt" data-open="#set">Settings</button><button id="quit" class="alt">Leave the mission</button>
+  <p class="keys"><span><kbd>Mouse</kbd> or <kbd>arrows</kbd> aim</span><span><kbd>Click</kbd> or <kbd>Space</kbd> fire</span><span><kbd>Right click</kbd> or <kbd>E</kbd> scope</span><span><kbd>Wheel</kbd> or <kbd>Q</kbd><kbd>R</kbd> zoom</span><span><kbd>Shift</kbd> hold breath</span><span><kbd>Ctrl</kbd> or <kbd>C</kbd> duck</span><span><kbd>X</kbd> reload</span></p></section>
+<section id="over" class="scr mid" hidden><h2 id="o-title"></h2><p id="o-why"></p><b id="o-score"></b><div id="o-stars"></div><div id="o-stats"></div><p id="o-cash"></p><button id="nextm" class="go">Next mission</button><button id="again" class="alt">Play again</button><div class="row"><button class="alt" data-open="#shop">Rifle parts</button><button id="home" class="alt">All missions</button></div></section>
+
+<section id="shop" class="sheet" hidden><div><h2>Rifle parts <b id="cash2">0</b></h2><div id="parts"></div><button id="shopok" class="go">Done</button></div></section>
+<section id="set" class="sheet" hidden><div>
+  <h2>Settings</h2>
+  <label>Sound <input id="s-sound" type="range" min="0" max="1" step="0.05"></label>
+  <label>Music <input id="s-music" type="range" min="0" max="1" step="0.05"></label>
+  <label>Aim speed <input id="s-speed" type="range" min="0.3" max="2.2" step="0.05"></label>
+  <label>Picture <select id="s-quality"><option value="auto">Automatic</option><option value="low">Fast</option><option value="medium">Balanced</option><option value="high">Best looking</option></select></label>
+  <label>Show where the bullet will land <input id="s-ring" type="checkbox"></label>
+  <label>Follow the best bullets <input id="s-cam" type="checkbox"></label>
+  <label>Flip up and down <input id="s-flip" type="checkbox"></label>
+  <p id="s-note" hidden>The new picture setting starts the next time you open the game.</p>
+  <button id="setok" class="go">Done</button>
+</div></section>
+
+<div id="load"><h1>Frostline Sniper</h1><div id="bar"><i></i></div><p>Climbing to the ridge</p></div>
+<div id="oops" hidden><p>The phone's graphics memory ran out.</p><button class="go" onclick="location.reload()">Reload</button></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
