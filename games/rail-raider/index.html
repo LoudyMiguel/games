@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Rail Raider</title>
+<meta name="description" content="Run the roof of a desert train, shoot cyber machines and birds, and take down the giant scorpion. Free 3D action game in your browser, on phone or computer.">
+<meta name="theme-color" content="#1a0f09">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f0a64a'/%3E%3Ccircle cx='21' cy='13' r='5' fill='%23fff0cf'/%3E%3Cpath d='M0 26 18 17l3 0-7 15H0z' fill='%235d1d10'/%3E%3Cpath d='M32 32V20l-9-3-4 15z' fill='%23c2742c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body data-state="load">
+<div id="view"></div>
+
+<div id="hud">
+  <div id="life"><b id="hpn">100</b><div id="hp" class="bar"><i></i></div></div>
+  <div id="route"><span id="place"></span><div id="prog" class="bar"><i></i></div></div>
+  <div id="boss" hidden><span>Sand Reaper</span><div class="bar"><i></i></div></div>
+  <div id="pts"><b id="score">0</b><span id="combo"></span><div id="coins"><i></i><b>0</b></div></div>
+  <div id="gun"><b id="ammo">∞</b><span id="gname"></span><div id="guns"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="feed"></div><div id="tip"></div><div id="banner"><b></b><span></span></div>
+</div>
+
+<div id="touch">
+  <button data-b="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M5 14l7-7 7 7M5 20l7-7 7 7"/></svg></button>
+  <button data-b="slide" aria-label="Slide"><svg viewBox="0 0 24 24"><path d="M5 5l7 7 7-7M4 19h16"/></svg></button>
+  <button data-b="next" aria-label="Change weapon"><svg viewBox="0 0 24 24"><path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/></svg></button>
+  <button data-b="fire" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+</div>
+<button id="hpause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+
+<section id="menu" class="scr" hidden>
+  <h1>Rail<br>Raider</h1>
+  <p id="best"></p>
+  <button id="play" class="go">Play</button>
+  <button class="alt" data-open>Settings</button>
+  <p class="keys"><span><kbd>A</kbd><kbd>D</kbd> move</span><span><kbd>Space</kbd> jump, twice in the air</span><span><kbd>S</kbd> slide</span><span><kbd>Mouse</kbd> aim and fire</span><span><kbd>F</kbd> fire without a mouse</span><span><kbd>Q</kbd><kbd>E</kbd> weapon</span></p>
+  <p class="tips">Drag to move. Flick up to jump, flick down to slide. Tap a machine to aim at it.</p>
+</section>
+
+<section id="pause" class="scr mid" hidden><h2>Paused</h2><button id="resume" class="go">Continue</button><button class="alt" data-open>Settings</button><button id="quit" class="alt">Leave the train</button></section>
+<section id="cards" class="scr mid" hidden><h2 id="c-title"></h2><p>Choose one upgrade</p><div id="picks"></div></section>
+<section id="over" class="scr mid" hidden><h2 id="o-title"></h2><b id="o-score"></b><p id="o-stats"></p><button id="retry" class="go">Try again</button><button id="on" class="go" hidden>Ride on, harder</button><button id="again" class="alt">Start from the beginning</button><button id="home" class="alt">Main menu</button></section>
+
+<section id="set" hidden><div>
+  <h2>Settings</h2>
+  <label>Sound <input id="s-sound" type="range" min="0" max="1" step="0.05"></label>
+  <label>Music <input id="s-music" type="range" min="0" max="1" step="0.05"></label>
+  <label>Picture <select id="s-quality"><option value="auto">Automatic</option><option value="low">Fast</option><option value="medium">Balanced</option><option value="high">Best looking</option></select></label>
+  <label>Aim and fire by itself <input id="s-auto" type="checkbox"></label>
+  <label>Leap between cars by itself <input id="s-leap" type="checkbox"></label>
+  <p id="s-note" hidden>The new picture setting starts the next time you open the game.</p>
+  <button id="setok" class="go">Done</button>
+</div></section>
+
+<div id="load"><h1>Rail<br>Raider</h1><div id="bar"><i></i></div><p>Catching the train</p></div>
+<div id="oops" hidden><p>The phone's graphics memory ran out.</p><button class="go" onclick="location.reload()">Reload</button></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
