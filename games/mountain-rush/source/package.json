@@ -1,0 +1,23 @@
+{
+  "name": "mountain-rush",
+  "private": true,
+  "version": "3.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "debug": "node build.mjs debug",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/cairo": "^5.3.1",
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "esbuild": "^0.25.11",
+    "three": "^0.180.0"
+  },
+  "license": "MIT",
+  "description": "Mountain road racing game, adapted from Fayfa Rush by n201n (MIT).",
+  "engines": {
+    "node": ">=22"
+  }
+}
