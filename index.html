@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games by Loudy Miguel</title>
+<meta name="description" content="Free 3D browser games. Tap a picture to play, nothing to install.">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: #fff4e6;
+  font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(#2b1238, #6d1f45 38%, #b8432f 78%, #e08a3c) fixed;
+}
+header, main { max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+header { padding-top: 48px; padding-bottom: 24px; }
+h1 { margin: 0; font-size: clamp(34px, 8vw, 60px); line-height: 1.02; letter-spacing: -.02em; }
+header p { margin: 10px 0 0; max-width: 34em; }
+#list { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); padding: 0 0 56px; margin: 0; list-style: none; }
+#list a { display: block; color: inherit; text-decoration: none; background: #1c0d24; border-radius: 14px; overflow: hidden; height: 100%; }
+#list a:focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
+#list img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #3a1a45; }
+#list div { padding: 14px 16px 18px; }
+#list h2 { margin: 0 0 4px; font-size: 21px; line-height: 1.2; }
+#list p { margin: 0; color: #ecd3cf; }
+#list small { display: block; margin-top: 8px; color: #ffd27a; font-size: 14px; }
+#empty { background: #1c0d24; border-radius: 14px; padding: 22px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Games by Loudy Miguel</h1>
+  <p>Free 3D games that run in your browser. Tap a picture to play.</p>
+</header>
+<main>
+  <p id="empty" hidden>The first game is on its way.</p>
+  <ul id="list"></ul>
+</main>
+<script>
+{
+  // To add a game: put its folder in ./games/ and add the folder name here.
+  const GAMES = [];
+
+  const list = document.getElementById('list');
+  document.getElementById('empty').hidden = GAMES.length > 0;
+
+  for (const folder of GAMES) {
+    const base = './games/' + encodeURIComponent(folder) + '/';
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = base;
+    const img = document.createElement('img');
+    img.src = base + 'thumbnail.png';
+    img.alt = '';
+    img.loading = 'lazy';
+    const box = document.createElement('div');
+    const h2 = document.createElement('h2');
+    h2.textContent = folder;
+    const about = document.createElement('p');
+    const info = document.createElement('small');
+    box.append(h2, about, info);
+    a.append(img, box);
+    li.append(a);
+    list.append(li);
+
+    fetch(base + 'game.json')
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((g) => {
+        h2.textContent = g.name;
+        about.textContent = g.about;
+        info.textContent = g.kind + (g.phone ? ' · phone and computer' : ' · computer only');
+      })
+      .catch((e) => console.error('Could not read ' + base + 'game.json', e));
+  }
+}
+</script>
+</body>
+</html>
