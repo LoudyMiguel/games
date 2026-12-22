@@ -74,7 +74,7 @@ const labels = {
   brighter: ['Raise exposure', 'زيادة التعريض'],
   restoring: ['Graphics reset · Restoring…', 'جارٍ استعادة الرسومات…'],
   noGraphics: [
-    'Could not start 3D graphics. Open this file in Chrome or Edge with hardware acceleration enabled.',
+    'The game could not start. Check your connection and reload, or open this page in a current Chrome, Safari, Edge or Firefox.',
     'تعذّر تشغيل الرسومات ثلاثية الأبعاد. افتح الملف في كروم أو إيدج بعد تفعيل تسريع الرسومات.',
   ],
   garage: ['Garage', 'المرآب'],
