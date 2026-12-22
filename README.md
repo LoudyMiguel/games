@@ -6,6 +6,7 @@ Browser games, one folder for each game, published with GitHub Pages.
 
 ## Games
 
+- [Wind-Up Run](https://loudymiguel.github.io/games/games/wind-up-run/): guide a wind-up robot across floating islands. Jump, swing, grab coins and flatten cyber chompers. Adventure. Works on a phone: yes. Made by Pranshul Chandhok, adapted here ([credits](games/wind-up-run/CREDITS.md)).
 - [Mountain Rush](https://loudymiguel.github.io/games/games/mountain-rush/): race five rivals up a wet mountain road at sunset. Drift, boost and beat your best time. Racing. Works on a phone: yes, a recent one is best. Made by NawafAi, adapted here ([credits](games/mountain-rush/CREDITS.md)).
 - [Robot Siege](https://loudymiguel.github.io/games/games/robot-siege/): hold a sunlit factory against waves of cyber robots. Aim, dash, pick upgrades and beat the Colossus. Action. Works on a phone: yes. Made by Loudy Miguel ([credits](games/robot-siege/CREDITS.md)).
 - [Solana Bay](https://loudymiguel.github.io/games/games/solana-bay/): drive fast cars, explore a city by the sea, take on jobs and fight cyber robots in an arena. Action. Works on a phone: yes, a recent one is best. Made by oxomkbk, adapted here ([credits](games/solana-bay/CREDITS.md)).
