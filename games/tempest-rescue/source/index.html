@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#07101b" />
+    <meta name="color-scheme" content="dark" />
+    <title>Tempest Rescue</title>
+    <meta name="description" content="Steer a small rescue boat through a giant storm. Save crews, light beacons, climb the great wave and beat the machine from the deep." />
+    <link rel="icon" type="image/png" href="./icon.png" />
+    <style>
+      @font-face { font-family: 'Shoulders'; font-weight: 700; font-display: swap; src: url(./fonts/big-shoulders-display-latin-700-normal.woff2) format('woff2'); }
+      @font-face { font-family: 'Shoulders'; font-weight: 900; font-display: swap; src: url(./fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2'); }
+      @font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url(./fonts/barlow-latin-500-normal.woff2) format('woff2'); }
+      @font-face { font-family: 'Barlow'; font-weight: 700; font-display: swap; src: url(./fonts/barlow-latin-700-normal.woff2) format('woff2'); }
+      :root {
+        --night: #06101a; --deep: #0a1b2a; --foam: #eaf4f6; --mist: #a9c1cc; --lamp: #ffb24a; --signal: #ff5b2e; --tide: #41d3c8;
+        --l: max(16px, env(safe-area-inset-left)); --r: max(16px, env(safe-area-inset-right)); --t: max(12px, env(safe-area-inset-top)); --b: max(14px, env(safe-area-inset-bottom));
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; width: 100%; overflow: hidden; background: var(--night); color: var(--foam); font: 500 16px/1.4 Barlow, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+      button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+      [hidden] { display: none !important; }
+      :focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+      canvas#sea { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: 0; }
+      canvas#sea:active { cursor: grabbing; }
+      canvas#sea.idle { cursor: none; }
+      h1, h2, .big { font-family: Shoulders, 'Arial Narrow', sans-serif; font-weight: 900; margin: 0; line-height: 0.86; text-transform: uppercase; }
+
+      /* ---- loading ---- */
+      #loading { position: fixed; inset: 0; z-index: 20; background: radial-gradient(120% 90% at 72% 20%, #1c3c52 0%, #0b1c2a 45%, #050c14 100%); display: grid; align-content: end; padding: 0 max(28px, var(--r)) max(12vh, 40px) max(28px, var(--l)); transition: opacity 0.4s; }
+      #loading.ready { opacity: 0; pointer-events: none; }
+      #loading h1 { font-size: min(21vw, 26vh, 190px); }
+      #loading h1 span { display: block; color: var(--lamp); }
+      #readout { width: min(100%, 420px); margin-top: 22px; }
+      #progress { position: relative; padding-bottom: 12px; border-bottom: 3px solid #ffffff22; color: var(--mist); font-variant-numeric: tabular-nums; }
+      #progress::after { content: attr(aria-valuenow) '%'; position: absolute; right: 0; }
+      #progress::before { content: ''; position: absolute; left: 0; bottom: -3px; width: 100%; height: 3px; background: var(--lamp); transform-origin: left; transform: scaleX(var(--loaded, 0)); transition: transform 0.12s linear; }
+      #retry { margin-top: 14px; padding: 12px 24px; background: var(--lamp); color: #1b1000; font-weight: 700; border-radius: 4px; }
+
+      /* ---- sheets: menu, briefing, pause, result ---- */
+      .sheet { position: fixed; inset: 0; z-index: 8; overflow: auto; padding: var(--t) var(--r) var(--b) var(--l); }
+      #menu { background: linear-gradient(90deg, #040b13f2 0%, #040b13c7 34%, #040b1300 66%); display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 2.6vh, 26px); padding-left: max(5vw, var(--l)); }
+      #menu h1 { font-size: clamp(46px, 15.5vh, 148px); letter-spacing: -0.005em; text-shadow: 0 4px 30px #000a; }
+      #menu h1 span { display: block; color: var(--lamp); }
+      #list { display: grid; gap: 6px; width: min(100%, 470px); }
+      .job { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; text-align: left; padding: 9px 14px 10px; min-height: 52px; background: #0b2132b8; border-radius: 4px; transition: background 0.15s, transform 0.15s; }
+      .job:hover:not(:disabled), .job:focus-visible { background: #15415cd9; transform: translateX(5px); }
+      .job .n { font: 900 30px/1 Shoulders, sans-serif; color: var(--lamp); }
+      .job b { display: block; font: 700 22px/1.05 Shoulders, sans-serif; letter-spacing: 0.01em; }
+      .job small { color: var(--mist); font-size: 14px; line-height: 1.25; display: block; }
+      .job:disabled { opacity: 0.45; cursor: default; }
+      .stars { display: inline-flex; gap: 3px; }
+      .stars i { width: 17px; height: 17px; background: #ffffff2b; clip-path: polygon(50% 0, 62% 35%, 100% 36%, 70% 58%, 80% 95%, 50% 73%, 20% 95%, 30% 58%, 0 36%, 38% 35%); }
+      .stars i.on { background: var(--lamp); }
+      .extra { display: flex; gap: 8px; width: min(100%, 470px); flex-wrap: wrap; }
+      .btn { min-height: 48px; padding: 10px 20px; border-radius: 4px; background: #0b2132d9; font-weight: 700; }
+      .btn:hover { background: #15415c; }
+      .btn.go { background: var(--lamp); color: #1d1200; }
+      .btn.go:hover { background: #ffc676; }
+      .extra .btn { flex: 1 1 130px; }
+      #card { display: grid; place-items: center; background: #040b1399; }
+      #card > div { width: min(100%, 560px); background: #081a29f0; border-radius: 6px; padding: clamp(18px, 4vh, 34px) clamp(18px, 4vw, 38px); }
+      #card h2 { font-size: clamp(38px, 11vh, 74px); }
+      #card h2.good { color: var(--tide); }
+      #card h2.bad { color: var(--signal); }
+      #card p { margin: 14px 0 0; color: #d3e2e8; font-size: 17px; max-width: 46ch; }
+      #card .stars { margin-top: 16px; gap: 8px; }
+      #card .stars i { width: 38px; height: 38px; }
+      #card dl { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px 22px; margin: 16px 0 0; }
+      #card dt { color: var(--mist); }
+      #card dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+      #card .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+      #opts { display: grid; gap: 2px; margin-top: 16px; }
+      #opts label { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 46px; cursor: pointer; }
+      #opts input { appearance: none; -webkit-appearance: none; flex: none; margin: 0; width: 48px; height: 28px; border-radius: 15px; background: #456070; position: relative; cursor: pointer; }
+      #opts input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+      #opts input:checked { background: var(--tide); }
+      #opts input:checked::after { transform: translateX(20px); }
+
+      /* ---- in play ---- */
+      #hud { position: fixed; inset: 0; z-index: 3; pointer-events: none; text-shadow: 0 1px 5px #000b; }
+      #goal { position: absolute; top: var(--t); left: 50%; transform: translateX(-50%); text-align: center; width: max-content; max-width: min(56vw, 560px); }
+      #goal b { display: block; font: 700 clamp(20px, 5.6vh, 30px)/1.05 Shoulders, sans-serif; text-wrap: balance; }
+      #pips { display: flex; justify-content: center; gap: 6px; margin-top: 7px; }
+      #pips i { width: 20px; height: 6px; background: #ffffff38; border-radius: 1px; }
+      #pips i.on { background: var(--tide); }
+      #clock { font: 900 clamp(34px, 9vh, 52px)/1 Shoulders, sans-serif; font-variant-numeric: tabular-nums; margin-top: 6px; }
+      #clock.low { color: var(--signal); }
+      #left { position: absolute; top: var(--t); left: var(--l); width: clamp(124px, 19vw, 210px); }
+      .bar { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; margin-top: 5px; font-weight: 700; font-size: 15px; }
+      .bar span { width: 38px; }
+      .bar em { display: block; height: 9px; background: #00000073; border-radius: 1px; overflow: hidden; }
+      .bar em i { display: block; height: 100%; width: 100%; transform-origin: left; background: var(--foam); }
+      #hull.low em i { background: var(--signal); }
+      #power em i { background: var(--lamp); }
+      #radar { position: absolute; top: var(--t); right: calc(var(--r) + 54px); width: clamp(92px, 25vh, 138px); aspect-ratio: 1; }
+      #stop { position: absolute; top: var(--t); right: var(--r); width: 46px; height: 46px; border-radius: 50%; background: #06182699; pointer-events: auto; display: grid; place-items: center; }
+      #stop::before { content: ''; width: 13px; height: 16px; border: solid #fff; border-width: 0 4px; }
+      #boss { position: absolute; left: 50%; bottom: calc(var(--b) + 4px); transform: translateX(-50%); width: min(46vw, 480px); text-align: center; font: 700 20px/1.2 Shoulders, sans-serif; }
+      #boss em { display: block; height: 10px; background: #0009; margin-top: 4px; border-radius: 1px; overflow: hidden; }
+      #boss em i { display: block; height: 100%; background: linear-gradient(90deg, #ff8a3d, var(--signal)); transform-origin: left; }
+      .mark { position: absolute; left: 0; top: 0; width: 0; height: 0; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+      .mark svg { position: absolute; width: 30px; height: 30px; left: -15px; top: -15px; overflow: visible; filter: drop-shadow(0 1px 3px #000a); }
+      .mark span { position: absolute; top: 15px; left: -40px; width: 80px; text-align: center; }
+      .mark.edge span { top: 18px; }
+      #aim { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+      #aim svg { position: absolute; width: 64px; height: 64px; left: -32px; top: -32px; fill: none; stroke: var(--signal); stroke-width: 3; }
+      #ring { position: absolute; left: 50%; top: 62%; transform: translate(-50%, -50%); text-align: center; font-weight: 700; }
+      #ring svg { width: 74px; height: 74px; transform: rotate(-90deg); display: block; margin: 0 auto 4px; }
+      #ring circle { fill: none; stroke-width: 7; stroke: #0008; }
+      #ring circle + circle { stroke: var(--tide); stroke-dasharray: 201; stroke-dashoffset: 201; }
+      #say { position: absolute; left: 50%; top: 31%; transform: translateX(-50%); width: min(88vw, 640px); text-align: center; font: 900 clamp(28px, 8.4vh, 54px)/0.95 Shoulders, sans-serif; opacity: 0; transition: opacity 0.2s; text-wrap: balance; }
+      #say.on { opacity: 1; }
+      #say.warn { color: #ffd0a0; }
+      #hit { position: absolute; inset: 0; background: radial-gradient(75% 75% at 50% 50%, #ff3c0000 45%, #ff3c1099 100%); opacity: 0; }
+      #tips { position: absolute; left: var(--l); bottom: var(--b); color: #dbe8ec; font-size: 15px; line-height: 1.5; }
+      #tips kbd { font: 700 13px/1 Barlow, sans-serif; background: #ffffff24; border-radius: 3px; padding: 3px 6px; }
+
+      /* ---- touch ---- */
+      #touch { position: fixed; inset: 0; z-index: 4; pointer-events: none; touch-action: none; }
+      #touch > * { pointer-events: auto; touch-action: none; }
+      #stick { position: fixed; left: calc(var(--l) + 14px); bottom: calc(var(--b) + 16px); width: clamp(112px, 33vmin, 142px); aspect-ratio: 1; border-radius: 50%; background: #06182652; box-shadow: inset 0 0 0 2px #ffffff80; }
+      #stick::after { content: ''; position: absolute; inset: 32%; border-radius: 50%; background: #f5fbffcf; transform: translate(var(--x, 0px), var(--y, 0px)); transition: transform 0.13s ease-out; }
+      #stick.live::after { transition: none; }
+      .pad { position: fixed; display: grid; place-items: center; border-radius: 50%; font: 700 18px/1 Shoulders, sans-serif; letter-spacing: 0.03em; }
+      #fire { right: calc(var(--r) + 14px); bottom: calc(var(--b) + 20px); width: clamp(88px, 26vmin, 112px); aspect-ratio: 1; background: #ff5b2e66; box-shadow: inset 0 0 0 2px #ff9a78; font-size: 24px; }
+      #boost { right: calc(var(--r) + clamp(112px, 33vmin, 142px)); bottom: calc(var(--b) + 12px); width: clamp(66px, 19vmin, 84px); aspect-ratio: 1; background: #ffb24a4d; box-shadow: inset 0 0 0 2px #ffd291; }
+      .pad.live { filter: brightness(1.6); }
+      body.unarmed #fire { display: none; }
+      body.unarmed #boost { right: calc(var(--r) + 14px); width: clamp(88px, 26vmin, 112px); font-size: 22px; }
+      #zoom { position: fixed; right: 0; bottom: calc(var(--b) + 10px); width: max(56px, calc(36px + env(safe-area-inset-right))); color: #fff; }
+      #zoom button { display: grid; justify-items: end; align-items: center; width: 100%; height: 44px; padding: 0 9px 0 0; }
+      #zoom svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+      #slider { position: relative; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; height: clamp(108px, 36vmin, 168px); touch-action: none; }
+      #slider i { height: 1px; width: 7px; background: #ffffff9e; pointer-events: none; }
+      #slider i:nth-child(6n + 1) { width: 19px; background: #ffffffeb; }
+      #slider::after { content: ''; position: absolute; right: 0; bottom: var(--zoom); transform: translateY(50%); width: 34px; height: 3px; background: currentColor; }
+      body:not(.free) #zoom { display: none; }
+      body.free #fire, body.free #boost { display: none; }
+      body.free #left, body.free #goal, body.free #radar { display: none; }
+
+      @media (orientation: portrait) {
+        #menu { background: linear-gradient(180deg, #040b1300 0%, #040b13b3 30%, #040b13f5 62%); justify-content: flex-end; padding: var(--t) var(--r) var(--b) var(--l); }
+        #menu h1 { font-size: min(21vw, 120px); }
+        #list, .extra { width: 100%; }
+        #goal { top: calc(var(--t) + clamp(92px, 25vw, 138px) + 12px); max-width: 92vw; }
+        #left { width: 42vw; }
+        #radar { width: clamp(84px, 24vw, 130px); }
+        #boss { width: 86vw; bottom: calc(var(--b) + clamp(112px, 33vmin, 142px) + 36px); }
+        #say { top: 34%; }
+        #card h2 { font-size: min(15vw, 74px); }
+      }
+      @media (orientation: landscape) and (max-height: 480px) {
+        #menu { gap: 8px; }
+        #menu h1 { font-size: 13vh; } #menu h1 span { display: inline; }
+        #list { grid-template-columns: 1fr 1fr; width: min(100%, 640px); }
+        .extra { width: min(100%, 640px); }
+        .job { padding: 6px 12px; min-height: 48px; } .job b { font-size: 20px; } .job small { font-size: 13px; }
+        #menu { background: linear-gradient(90deg, #040b13f2 0%, #040b13d0 58%, #040b1322 100%); }
+      }
+      @media (prefers-reduced-motion: reduce) { #loading, .job, #say, #stick::after { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <section id="loading" aria-labelledby="title">
+      <div>
+        <h1 id="title">Tempest <span>Rescue</span></h1>
+        <div id="readout">
+          <div id="progress" role="progressbar" aria-label="Loading Tempest Rescue" aria-valuenow="0" hidden>Loading</div>
+          <div id="failure" role="alert"></div>
+          <button id="retry" type="button" hidden>Try again</button>
+          <noscript>Turn on JavaScript to play Tempest Rescue.</noscript>
+        </div>
+      </div>
+      <script>
+        const meter = document.getElementById('progress')
+        const retry = document.getElementById('retry')
+        retry.onclick = () => location.reload()
+        meter.hidden = false
+        function loadingProgress(percent) {
+          meter.setAttribute('aria-valuenow', percent)
+          meter.style.setProperty('--loaded', percent / 100)
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+          if (!meter.dataset.started) {
+            meter.hidden = true
+            document.getElementById('failure').textContent = 'The game could not finish loading. Check your connection and try again.'
+            retry.hidden = false
+          }
+        })
+      </script>
+    </section>
+    <canvas id="sea" tabindex="0" role="application" aria-label="Tempest Rescue. Steer with A and D or the arrows, W for more speed, S to slow down, Space to fire, Shift for extra power, Escape to pause."></canvas>
+    <div id="hud" hidden>
+      <div id="hit"></div>
+      <div id="marks"></div>
+      <div id="aim" hidden><svg viewBox="0 0 64 64"><path d="M6 20V6h14M44 6h14v14M58 44v14H44M20 58H6V44" /></svg></div>
+      <div id="left">
+        <div class="bar" id="hull"><span>Hull</span><em><i></i></em></div>
+        <div class="bar" id="power"><span>Boost</span><em><i></i></em></div>
+      </div>
+      <div id="goal"><b></b><div id="pips"></div><div id="clock"></div></div>
+      <canvas id="radar" width="276" height="276"></canvas>
+      <button id="stop" type="button" aria-label="Pause"></button>
+      <div id="ring" hidden><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" /><circle cx="37" cy="37" r="32" /></svg><span></span></div>
+      <div id="say" role="status"></div>
+      <div id="boss" hidden><span></span><em><i></i></em></div>
+      <div id="tips"></div>
+    </div>
+    <div id="touch" hidden>
+      <div id="stick" role="group" aria-label="Joystick. Left and right to steer, up for more speed, down to slow down."></div>
+      <button id="boost" class="pad" type="button">Boost</button>
+      <button id="fire" class="pad" type="button">Fire</button>
+      <div id="zoom" role="group" aria-label="Camera distance">
+        <button type="button" aria-label="Zoom in"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 8h12M8 2v12" /></svg></button>
+        <div id="slider" role="slider" aria-label="Zoom level" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"></div>
+        <button type="button" aria-label="Zoom out"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 8h12" /></svg></button>
+      </div>
+    </div>
+    <section id="menu" class="sheet" hidden>
+      <h1>Tempest <span>Rescue</span></h1>
+      <div id="list"></div>
+      <div class="extra">
+        <button class="btn" type="button" id="endless">Rescue Run</button>
+        <button class="btn" type="button" id="free">Free sail</button>
+        <button class="btn" type="button" id="more">Settings</button>
+      </div>
+    </section>
+    <section id="card" class="sheet" hidden><div></div></section>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

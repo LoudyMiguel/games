@@ -40,7 +40,7 @@ function preGlTest(attrs) {
   const r = preGlTest();
   if (!r.ok) {
     preLog('WebGL unavailable at start: ' + r.why); PRE.blocked = true;
-    const t0 = Date.now(), show = (why) => say(_t('Chrome blocked the game\'s 3D display after an interruption and only gives it back when it restarts. Close the game, stop Chrome (phone Settings, Apps, Chrome, Force stop), then reopen the game.') + ' ' + _t('Waiting: {0} s', Math.round((Date.now() - t0) / 1000)) + (why ? ' (' + why + ')' : ''));
+    const t0 = Date.now(), show = () => say(_t('This browser is not showing 3D right now. Close it completely, open it again and come back to the game. If that does not help, try Chrome or a newer phone. The game starts by itself as soon as 3D works.'));
     show(r.why);
     const tick = () => {
       const t = preGlTest();
