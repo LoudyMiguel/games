@@ -1,0 +1,38 @@
+[
+ {
+  "nom": "Woodpecker (freesound 66955)",
+  "auteur": "Benboncan",
+  "licence": "CC BY 3.0",
+  "url": "https://freesound.org/people/Benboncan/sounds/66955/"
+ },
+ {
+  "nom": "Waterfall (freesound 489073)",
+  "auteur": "Samuel Strågefors (straget)",
+  "licence": "CC BY",
+  "url": "https://freesound.org/people/straget/sounds/489073/"
+ },
+ {
+  "nom": "Grenade pin pull (freesound 93837)",
+  "auteur": "CGEffex",
+  "licence": "CC BY 4.0",
+  "url": "https://freesound.org/people/CGEffex/sounds/93837/"
+ },
+ {
+  "nom": "Conner's Impulse Response Library",
+  "auteur": "Conner (itsmusician)",
+  "licence": "MIT",
+  "url": "https://github.com/itsmusician/IR-Library"
+ },
+ {
+  "nom": "Announcer voice, made with Chatterbox speech synthesis",
+  "auteur": "Riposte: Frontline and Resemble AI",
+  "licence": "MIT",
+  "url": "https://huggingface.co/ResembleAI/chatterbox"
+ },
+ {
+  "nom": "LibriTTS-R, reader 2803, reference for the announcer voice",
+  "auteur": "Koizumi et al., Google",
+  "licence": "CC BY 4.0",
+  "url": "https://huggingface.co/datasets/mythicinfinity/libritts_r"
+ }
+]
